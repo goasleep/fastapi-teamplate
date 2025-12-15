@@ -8,11 +8,13 @@ dependencies = [
     "fastapi>=0.124.4",
     "httpx>=0.28.1",
     "uvicorn>=0.38.0",
+    "structlog>=23.2.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.0.2",
+    "pytest-asyncio>=0.21.1",
     "ruff>=0.1.8",
     "pre-commit>=3.5.0",
     "async-asgi-testclient>=1.4.11",
