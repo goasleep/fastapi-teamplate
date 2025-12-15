@@ -1,24 +1,16 @@
 """API接口测试"""
 
 import pytest
-from fastapi.testclient import TestClient
-
-from src.main import app
-
-
-@pytest.fixture
-def client():
-    """创建测试客户端"""
-    with TestClient(app) as client:
-        yield client
+from async_asgi_testclient import TestClient
 
 
 class TestHealthAPI:
     """健康检查接口测试"""
 
-    def test_heartbeat_success(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_heartbeat_success(self, client: TestClient):
         """测试心跳接口成功响应"""
-        response = client.get("/heartbeat")
+        response = await client.get("/heartbeat")
 
         assert response.status_code == 200
         data = response.json()
@@ -31,7 +23,8 @@ class TestHealthAPI:
 class TestCloudSPI:
     """微应用网关SPI接口测试"""
 
-    def test_cloud_spi_list_method_success(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_list_method_success(self, client: TestClient):
         """测试SPI接口list方法成功响应"""
         request_data = {
             "authId": "4463798",
@@ -46,7 +39,9 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-12345"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -55,7 +50,8 @@ class TestCloudSPI:
         assert data["message"] == "success"
         assert "List retrieved successfully" in data["data"]
 
-    def test_cloud_spi_save_item_method_success(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_save_item_method_success(self, client: TestClient):
         """测试SPI接口saveItem方法成功响应"""
         request_data = {
             "authId": "4463798",
@@ -70,7 +66,9 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-67890"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -79,7 +77,8 @@ class TestCloudSPI:
         assert data["message"] == "success"
         assert "Item saved successfully" in data["data"]
 
-    def test_cloud_spi_add_product_method_success(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_add_product_method_success(self, client: TestClient):
         """测试SPI接口addProduct方法成功响应"""
         request_data = {
             "authId": "4463798",
@@ -94,7 +93,9 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-11111"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -103,7 +104,8 @@ class TestCloudSPI:
         assert data["message"] == "success"
         assert "Product added successfully" in data["data"]
 
-    def test_cloud_spi_unsupported_method_failure(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_unsupported_method_failure(self, client: TestClient):
         """测试SPI接口不支持的方法"""
         request_data = {
             "authId": "4463798",
@@ -118,7 +120,9 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-error"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -127,7 +131,8 @@ class TestCloudSPI:
         assert "Error" in data["message"]
         assert data["data"] is None
 
-    def test_cloud_spi_missing_required_field_failure(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_missing_required_field_failure(self, client: TestClient):
         """测试SPI接口缺少必需字段"""
         request_data = {
             "authId": "4463798",
@@ -142,12 +147,15 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-missing"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         # 应该返回422验证错误
         assert response.status_code == 422
 
-    def test_cloud_spi_invalid_json_data(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_cloud_spi_invalid_json_data(self, client: TestClient):
         """测试SPI接口无效JSON数据"""
         request_data = {
             "authId": "4463798",
@@ -162,7 +170,9 @@ class TestCloudSPI:
 
         headers = {"x-tt-logid": "test-trace-id-invalid"}
 
-        response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+        response = await client.post(
+            "/base/cloud/spi", json=request_data, headers=headers
+        )
 
         assert response.status_code == 200
         data = response.json()
@@ -175,9 +185,10 @@ class TestCloudSPI:
 class TestRootEndpoint:
     """根路径接口测试"""
 
-    def test_root_endpoint(self, client: TestClient):
+    @pytest.mark.asyncio
+    async def test_root_endpoint(self, client: TestClient):
         """测试根路径接口"""
-        response = client.get("/")
+        response = await client.get("/")
 
         assert response.status_code == 200
         data = response.json()

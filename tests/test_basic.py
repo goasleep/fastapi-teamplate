@@ -1,20 +1,13 @@
 """基础API测试"""
 
 import pytest
-from fastapi.testclient import TestClient
-from src.main import app
+from async_asgi_testclient import TestClient
 
 
-@pytest.fixture
-def client():
-    """创建测试客户端"""
-    with TestClient(app) as client:
-        yield client
-
-
-def test_endpoint(client: TestClient):
+@pytest.mark.asyncio
+async def test_endpoint(client: TestClient):
     """测试基础端点"""
-    response = client.get("/")
+    response = await client.get("/")
 
     assert response.status_code == 200
     data = response.json()
@@ -23,9 +16,10 @@ def test_endpoint(client: TestClient):
     print("✅ 基础端点测试通过")
 
 
-def test_heartbeat(client: TestClient):
+@pytest.mark.asyncio
+async def test_heartbeat(client: TestClient):
     """测试心跳接口"""
-    response = client.get("/heartbeat")
+    response = await client.get("/heartbeat")
 
     assert response.status_code == 200
     data = response.json()
@@ -34,7 +28,8 @@ def test_heartbeat(client: TestClient):
     print("✅ 心跳接口测试通过")
 
 
-def test_cloud_spi(client: TestClient):
+@pytest.mark.asyncio
+async def test_cloud_spi(client: TestClient):
     """测试SPI接口"""
     request_data = {
         "authId": "4463798",
@@ -48,7 +43,7 @@ def test_cloud_spi(client: TestClient):
 
     headers = {"x-tt-logid": "test-trace-id-12345"}
 
-    response = client.post("/base/cloud/spi", json=request_data, headers=headers)
+    response = await client.post("/base/cloud/spi", json=request_data, headers=headers)
 
     assert response.status_code == 200
     data = response.json()
