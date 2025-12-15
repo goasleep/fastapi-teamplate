@@ -3,7 +3,8 @@ FastAPI日志中间件模块
 """
 import time
 import uuid
-from typing import Callable, Dict, Any
+from collections.abc import Callable
+from typing import Any
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
@@ -230,7 +231,7 @@ class BusinessLoggingMiddleware(BaseHTTPMiddleware):
             await self._log_business_error(request, e, business_context)
             raise
 
-    async def _extract_business_context(self, request: Request) -> Dict[str, Any]:
+    async def _extract_business_context(self, request: Request) -> dict[str, Any]:
         """提取业务上下文"""
         context = {}
 
@@ -261,7 +262,7 @@ class BusinessLoggingMiddleware(BaseHTTPMiddleware):
         return context
 
     async def _log_business_event(
-        self, request: Request, response: Response, context: Dict[str, Any]
+        self, request: Request, response: Response, context: dict[str, Any]
     ):
         """记录业务事件"""
         if request.url.path.startswith("/base/cloud/spi"):
@@ -277,7 +278,7 @@ class BusinessLoggingMiddleware(BaseHTTPMiddleware):
             self.logger.info("SPI request processed", **log_data)
 
     async def _log_business_error(
-        self, request: Request, error: Exception, context: Dict[str, Any]
+        self, request: Request, error: Exception, context: dict[str, Any]
     ):
         """记录业务错误"""
         log_data = {

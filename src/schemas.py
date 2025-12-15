@@ -1,4 +1,3 @@
-from typing import Optional
 from pydantic import BaseModel, Field
 
 
@@ -6,7 +5,7 @@ class CloudSpiRequest(BaseModel):
     """微应用网关请求模型"""
 
     authId: str = Field(..., description="授权主体id, 如店铺id")
-    authSubjectType: Optional[str] = Field("", description="授权类型，默认空是店铺")
+    authSubjectType: str | None = Field("", description="授权类型，默认空是店铺")
     appId: int = Field(..., description="应用id")
     method: str = Field(..., description="调用方案，如saveItem、addProduct")
     userId: int = Field(..., description="店铺主账号")
@@ -20,7 +19,7 @@ class CloudSpiResponse(BaseModel):
 
     code: int = Field(0, description="响应码，0表示成功")
     message: str = Field("success", description="响应消息")
-    data: Optional[str] = Field(None, description="响应数据")
+    data: str | None = Field(None, description="响应数据")
 
 
 class HeartbeatResponse(BaseModel):

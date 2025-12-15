@@ -2,8 +2,8 @@
 日志配置模块
 """
 import os
-from typing import Dict, Any
 from enum import Enum
+from typing import Any
 
 
 class LogLevel(str, Enum):
@@ -53,7 +53,7 @@ class LoggingConfig:
             os.getenv("LOG_INCLUDE_PERFORMANCE_METRICS", "true").lower() == "true"
         )
 
-    def get_logging_config(self) -> Dict[str, Any]:
+    def get_logging_config(self) -> dict[str, Any]:
         """获取完整的日志配置字典"""
         return {
             "version": 1,
@@ -104,7 +104,7 @@ class LoggingConfig:
             },
         }
 
-    def add_file_handler(self, config: Dict[str, Any]) -> None:
+    def add_file_handler(self, config: dict[str, Any]) -> None:
         """添加文件处理器到配置中"""
         if self.log_file_path:
             config["handlers"]["file"] = {

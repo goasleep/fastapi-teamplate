@@ -4,7 +4,7 @@
 import logging
 import json
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any
 import traceback
 
 
@@ -24,7 +24,7 @@ class BaseFormatter(logging.Formatter):
             return "".join(traceback.format_exception(*exc_info))
         return ""
 
-    def _get_extra_fields(self, record: logging.LogRecord) -> Dict[str, Any]:
+    def _get_extra_fields(self, record: logging.LogRecord) -> dict[str, Any]:
         """获取额外字段"""
         extra_fields = {}
 

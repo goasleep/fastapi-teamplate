@@ -1,7 +1,7 @@
 """
 FastAPI依赖注入模块
 """
-from typing import Optional, Dict, Any
+from typing import Any
 from fastapi import Header, HTTPException, Request, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
@@ -14,10 +14,10 @@ security = HTTPBearer(auto_error=False)
 
 async def get_request_logger(
     request: Request,
-    x_tt_logid: Optional[str] = Header(None, description="全链路traceId"),
-    x_app_id: Optional[str] = Header(None, description="应用ID"),
-    x_user_id: Optional[str] = Header(None, description="用户ID"),
-    x_tenant_id: Optional[str] = Header(None, description="租户ID"),
+    x_tt_logid: str | None = Header(None, description="全链路traceId"),
+    x_app_id: str | None = Header(None, description="应用ID"),
+    x_user_id: str | None = Header(None, description="用户ID"),
+    x_tenant_id: str | None = Header(None, description="租户ID"),
 ):
     """
     获取带有请求上下文的日志记录器
@@ -71,7 +71,7 @@ def _get_client_ip(request: Request) -> str:
 
 async def validate_spi_request(
     request: CloudSpiRequest,
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
     x_tt_logid: str = Header(..., description="全链路traceId"),
 ):
     """
@@ -191,10 +191,10 @@ async def validate_spi_request(
 
 async def get_user_context(
     request: Request,
-    x_user_id: Optional[str] = Header(None),
-    x_app_id: Optional[str] = Header(None),
-    x_tenant_id: Optional[str] = Header(None),
-) -> Dict[str, Any]:
+    x_user_id: str | None = Header(None),
+    x_app_id: str | None = Header(None),
+    x_tenant_id: str | None = Header(None),
+) -> dict[str, Any]:
     """
     获取用户上下文信息
 
@@ -250,7 +250,7 @@ async def get_user_context(
 
 
 async def require_auth(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
 ) -> HTTPAuthorizationCredentials:
     """
     要求认证的依赖
@@ -277,8 +277,8 @@ async def require_auth(
 
 
 async def optional_auth(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
-) -> Optional[HTTPAuthorizationCredentials]:
+    credentials: HTTPAuthorizationCredentials | None = Depends(security),
+) -> HTTPAuthorizationCredentials | None:
     """
     可选认证的依赖
 
@@ -307,7 +307,7 @@ def create_context_dependency(**default_context):
         依赖函数
     """
 
-    async def context_dependency(request: Request, **kwargs) -> Dict[str, Any]:
+    async def context_dependency(request: Request, **kwargs) -> dict[str, Any]:
         context = default_context.copy()
         context.update(kwargs)
 

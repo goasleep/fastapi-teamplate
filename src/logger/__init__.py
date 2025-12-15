@@ -3,7 +3,6 @@
 """
 import logging
 import logging.config
-from typing import Optional
 import structlog
 from contextlib import contextmanager
 
@@ -25,12 +24,12 @@ _is_configured = False
 
 
 def setup_logging(
-    config: Optional[LoggingConfig] = None,
-    environment: Optional[str] = None,
-    log_level: Optional[str] = None,
-    log_format: Optional[str] = None,
-    service_name: Optional[str] = None,
-    service_version: Optional[str] = None,
+    config: LoggingConfig | None = None,
+    environment: str | None = None,
+    log_level: str | None = None,
+    log_format: str | None = None,
+    service_name: str | None = None,
+    service_version: str | None = None,
 ) -> None:
     """
     设置日志系统
@@ -116,7 +115,7 @@ def _configure_structlog(config: LoggingConfig) -> None:
     )
 
 
-def get_logger(name: Optional[str] = None) -> structlog.stdlib.BoundLogger:
+def get_logger(name: str | None = None) -> structlog.stdlib.BoundLogger:
     """
     获取结构化日志记录器
 
@@ -139,7 +138,7 @@ def get_logger(name: Optional[str] = None) -> structlog.stdlib.BoundLogger:
     return structlog.get_logger(name)
 
 
-def get_standard_logger(name: Optional[str] = None) -> logging.Logger:
+def get_standard_logger(name: str | None = None) -> logging.Logger:
     """
     获取标准日志记录器
 
@@ -179,7 +178,7 @@ def log_context(**kwargs):
 
 @contextmanager
 def log_performance(
-    operation_name: str, logger: Optional[structlog.stdlib.BoundLogger] = None
+    operation_name: str, logger: structlog.stdlib.BoundLogger | None = None
 ):
     """
     性能日志上下文管理器
@@ -227,7 +226,7 @@ def log_performance(
         raise
 
 
-def log_function_call(logger: Optional[structlog.stdlib.BoundLogger] = None):
+def log_function_call(logger: structlog.stdlib.BoundLogger | None = None):
     """
     函数调用日志装饰器
 
@@ -287,7 +286,7 @@ def log_function_call(logger: Optional[structlog.stdlib.BoundLogger] = None):
     return decorator
 
 
-def log_async_function_call(logger: Optional[structlog.stdlib.BoundLogger] = None):
+def log_async_function_call(logger: structlog.stdlib.BoundLogger | None = None):
     """
     异步函数调用日志装饰器
 

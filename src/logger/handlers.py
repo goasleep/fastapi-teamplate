@@ -3,11 +3,11 @@
 """
 import logging
 import logging.handlers
-from typing import Dict, Any
 from contextvars import ContextVar
+from typing import Any
 
 # 上下文变量用于存储请求相关信息
-request_context: ContextVar[Dict[str, Any]] = ContextVar("request_context", default={})
+request_context: ContextVar[dict[str, Any]] = ContextVar("request_context", default={})
 
 
 class ContextFilter(logging.Filter):
@@ -92,7 +92,7 @@ class SensitiveDataFilter(logging.Filter):
 
         return text
 
-    def _mask_dict(self, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _mask_dict(self, data: dict[str, Any]) -> dict[str, Any]:
         """递归脱敏字典中的敏感数据"""
         masked_data = {}
         for key, value in data.items():
@@ -155,7 +155,7 @@ def update_request_context(**kwargs):
     request_context.set(current_context)
 
 
-def get_request_context() -> Dict[str, Any]:
+def get_request_context() -> dict[str, Any]:
     """获取当前请求上下文"""
     return request_context.get().copy()
 

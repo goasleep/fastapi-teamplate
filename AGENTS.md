@@ -36,6 +36,18 @@ This file provides guidance to agents when working with code in this repository.
 - Run tests with `uv run pytest tests/ -v`
 - No need for pytest-asyncio when using TestClient (synchronous testing)
 
+## Type Hinting Rules (Critical)
+- Use native Python type hints instead of typing module alternatives
+- Use `dict` instead of `typing.Dict`
+- Use `list` instead of `typing.List`
+- Use `tuple` instead of `typing.Tuple`
+- Use `str | None` instead of `typing.Optional[str]`
+- Use `int | str` instead of `typing.Union[int, str]`
+- Use `type[ClassName]` instead of `typing.Type[ClassName]`
+- **Exception**: `Any` must be imported from `typing` as it has no native equivalent
+- Only import from typing when absolutely necessary (e.g., for complex generics, Callable, Any, etc.)
+- This applies to all Python files in the project
+
 ## Development Notes
 - Uses uv.lock for deterministic dependency management
 - .venv directory exists for virtual environment

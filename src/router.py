@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any
 import json
 
 from fastapi import APIRouter, Header, Request
@@ -121,7 +121,7 @@ async def _dispatch_method(method: str, data: str, app_id: int) -> str:
     )
 
     # 这里可以根据不同的method实现不同的业务逻辑
-    method_handlers: Dict[str, Any] = {
+    method_handlers: dict[str, Any] = {
         "saveItem": _handle_save_item,
         "addProduct": _handle_add_product,
         "list": _handle_list,
