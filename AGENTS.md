@@ -21,6 +21,27 @@ This file provides guidance to agents when working with code in this repository.
 - Chain dependencies to avoid code repetition and leverage FastAPI's caching
 - Prefer async dependencies over sync dependencies for better performance
 
+## Configuration Management (Critical)
+- Use pydantic-settings for all configuration management
+- All configuration MUST be accessed through `src.config` module
+- NEVER read environment variables directly using `os.getenv()` anywhere in the code
+- Configuration should be centralized in `src.config` with proper Pydantic models
+- Use Pydantic validators for configuration validation and type conversion
+- Environment variables should only be read in the `src.config` module
+- All other modules must import configuration from `src.config`
+
+### Modular Configuration Pattern
+- Configuration is organized into modular groups using `__` separator in environment variables
+- Each configuration module has its own Pydantic model with specific env_prefix
+- Example environment variables:
+  - `LOG__LEVEL=DEBUG` (for logging configuration)
+  - `SERVER__HOST=0.0.0.0` (for server configuration)
+  - `CORS__ORIGINS=http://localhost:3000,https://example.com` (for CORS configuration)
+  - `API__DOCS_URL=/api/docs` (for API documentation configuration)
+- Main Settings class composes all configuration modules
+- Backward compatibility properties are provided for existing code
+- When adding new configuration, create a separate module with its own env_prefix
+
 ## Project Structure Recommendations
 - Current main.py is placeholder - implement proper FastAPI app initialization
 - Recommended structure: domain-based modules (auth, posts, etc.) with router.py, schemas.py, models.py
@@ -42,7 +63,7 @@ This file provides guidance to agents when working with code in this repository.
 - Use `list` instead of `typing.List`
 - Use `tuple` instead of `typing.Tuple`
 - Use `str | None` instead of `typing.Optional[str]`
-- Use `int | str` instead of `typing.Union[int, str]`
+- Use `int | str` instead of `typing.Union[int, str]` - **NEVER use `Union` syntax, always use `|` operator**
 - Use `type[ClassName]` instead of `typing.Type[ClassName]`
 - **Exception**: `Any` must be imported from `typing` as it has no native equivalent
 - Only import from typing when absolutely necessary (e.g., for complex generics, Callable, Any, etc.)

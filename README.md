@@ -35,6 +35,90 @@ uv run python main.py
 
 服务将在 http://127.0.0.1:8000 启动
 
+## 环境变量配置
+
+本项目使用模块化的配置管理，支持通过环境变量进行配置。配置按功能模块分组，使用 `__` 分隔符。
+
+### 基础配置
+- `ENVIRONMENT`: 运行环境 (默认: `development`)
+  - 可选值: `development`, `testing`, `staging`, `production`
+- `APP_NAME`: 应用名称 (默认: `micro-backend`)
+- `APP_VERSION`: 应用版本 (默认: `0.1.0`)
+
+### 日志配置 (LOG__ 前缀)
+- `LOG__LEVEL`: 日志级别 (默认: `INFO`)
+  - 可选值: `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`
+- `LOG__FORMAT`: 日志格式 (默认: `console`)
+  - 可选值: `console`, `json`
+- `LOG__FILE_PATH`: 日志文件路径 (可选)
+- `LOG__FILE_MAX_SIZE`: 日志文件最大大小，字节 (默认: `10485760`)
+- `LOG__FILE_BACKUP_COUNT`: 日志文件备份数量 (默认: `5`)
+- `LOG__CONSOLE_COLORS`: 是否启用控制台颜色 (默认: `true`)
+
+### 服务器配置 (SERVER__ 前缀)
+- `SERVER__HOST`: 服务器主机地址 (默认: `127.0.0.1`)
+- `SERVER__PORT`: 服务器端口 (默认: `8000`)
+
+### CORS配置 (CORS__ 前缀)
+- `CORS__ORIGINS`: 允许的CORS源，逗号分隔 (默认: `*`)
+- `CORS__ALLOW_CREDENTIALS`: 是否允许CORS凭据 (默认: `true`)
+
+### API配置 (API__ 前缀)
+- `API__DOCS_URL`: API文档URL (默认: `/docs`)
+- `API__REDOC_URL`: ReDoc文档URL (默认: `/redoc`)
+
+### 配置示例
+
+#### 开发环境 (.env 文件)
+```bash
+# 基础配置
+ENVIRONMENT=development
+APP_NAME=micro-backend
+APP_VERSION=0.1.0
+
+# 日志配置
+LOG__LEVEL=DEBUG
+LOG__FORMAT=console
+LOG__CONSOLE_COLORS=true
+
+# 服务器配置
+SERVER__HOST=127.0.0.1
+SERVER__PORT=8000
+
+# CORS配置
+CORS__ORIGINS=http://localhost:3000,http://localhost:8080
+CORS__ALLOW_CREDENTIALS=true
+
+# API配置
+API__DOCS_URL=/docs
+API__REDOC_URL=/redoc
+```
+
+#### 生产环境
+```bash
+# 基础配置
+ENVIRONMENT=production
+
+# 日志配置
+LOG__LEVEL=INFO
+LOG__FORMAT=json
+LOG__FILE_PATH=/var/log/micro-backend/app.log
+LOG__FILE_MAX_SIZE=52428800
+LOG__FILE_BACKUP_COUNT=10
+
+# 服务器配置
+SERVER__HOST=0.0.0.0
+SERVER__PORT=8080
+
+# CORS配置
+CORS__ORIGINS=https://example.com,https://app.example.com
+CORS__ALLOW_CREDENTIALS=true
+
+# API配置
+API__DOCS_URL=/internal/docs
+API__REDOC_URL=/internal/redoc
+```
+
 ## API接口
 
 ### 1. 健康检查接口

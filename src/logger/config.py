@@ -1,9 +1,11 @@
 """
 日志配置模块
+从 src.config 导入配置，不再直接读取环境变量
 """
-import os
 from enum import Enum
 from typing import Any
+
+from src.config import get_settings
 
 
 class LogLevel(str, Enum):
@@ -24,34 +26,31 @@ class LogFormat(str, Enum):
 
 
 class LoggingConfig:
-    """日志配置类"""
+    """日志配置类 - 使用中央配置"""
 
-    def __init__(self):
-        # 从环境变量获取配置，提供默认值
-        self.environment = os.getenv("ENVIRONMENT", "development")
-        self.log_level = LogLevel(os.getenv("LOG_LEVEL", "INFO"))
-        self.log_format = LogFormat(os.getenv("LOG_FORMAT", "console"))
-        self.service_name = os.getenv("SERVICE_NAME", "micro-backend")
-        self.service_version = os.getenv("SERVICE_VERSION", "0.1.0")
+    def __init__(self, app_settings: Any | None = None):
+        # 使用传入的配置或全局配置
+        self.app_settings = app_settings or get_settings()
+
+        # 从中央配置获取日志相关设置
+        self.environment = self.app_settings.environment
+        self.log_level = LogLevel(self.app_settings.logging.level)
+        self.log_format = LogFormat(self.app_settings.logging.format)
+        self.service_name = self.app_settings.app_name
+        self.service_version = self.app_settings.app_version
 
         # 日志文件配置
-        self.log_file_path = os.getenv("LOG_FILE_PATH", None)
-        self.log_file_max_size = int(os.getenv("LOG_FILE_MAX_SIZE", "10485760"))  # 10MB
-        self.log_file_backup_count = int(os.getenv("LOG_FILE_BACKUP_COUNT", "5"))
+        self.log_file_path = self.app_settings.logging.file_path
+        self.log_file_max_size = self.app_settings.logging.file_max_size
+        self.log_file_backup_count = self.app_settings.logging.file_backup_count
 
         # 控制台日志配置
-        self.console_colors = os.getenv("LOG_CONSOLE_COLORS", "true").lower() == "true"
+        self.console_colors = self.app_settings.logging.console_colors
 
         # 上下文字段配置
-        self.include_request_id = (
-            os.getenv("LOG_INCLUDE_REQUEST_ID", "true").lower() == "true"
-        )
-        self.include_user_context = (
-            os.getenv("LOG_INCLUDE_USER_CONTEXT", "true").lower() == "true"
-        )
-        self.include_performance_metrics = (
-            os.getenv("LOG_INCLUDE_PERFORMANCE_METRICS", "true").lower() == "true"
-        )
+        self.include_request_id = True
+        self.include_user_context = True
+        self.include_performance_metrics = True
 
     def get_logging_config(self) -> dict[str, Any]:
         """获取完整的日志配置字典"""
@@ -123,5 +122,5 @@ class LoggingConfig:
                     logger_config["handlers"].append("file")
 
 
-# 全局日志配置实例
+# 全局日志配置实例 - 使用中央配置
 logging_config = LoggingConfig()

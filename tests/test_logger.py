@@ -25,7 +25,16 @@ class TestLoggingConfig:
 
     def test_default_config(self):
         """测试默认配置"""
-        config = LoggingConfig()
+        # 创建一个独立的测试配置，不受全局环境影响
+        from src.config import create_settings, LoggingSettings
+
+        test_settings = create_settings(
+            environment="development",
+            app_name="micro-backend",
+            app_version="0.1.0",
+            logging=LoggingSettings(level="INFO", format="console"),
+        )
+        config = LoggingConfig(app_settings=test_settings)
 
         assert config.environment == "development"
         assert config.log_level == LogLevel.INFO
@@ -33,25 +42,25 @@ class TestLoggingConfig:
         assert config.service_name == "micro-backend"
         assert config.service_version == "0.1.0"
 
-    def test_config_from_env(self):
-        """测试从环境变量读取配置"""
-        with patch.dict(
-            "os.environ",
-            {
-                "ENVIRONMENT": "production",
-                "LOG_LEVEL": "DEBUG",
-                "LOG_FORMAT": "json",
-                "SERVICE_NAME": "test-service",
-                "SERVICE_VERSION": "2.0.0",
-            },
-        ):
-            config = LoggingConfig()
+    def test_config_from_central_config(self):
+        """测试从中央配置读取配置"""
+        from src.config import create_settings, LoggingSettings
 
-            assert config.environment == "production"
-            assert config.log_level == LogLevel.DEBUG
-            assert config.log_format == LogFormat.JSON
-            assert config.service_name == "test-service"
-            assert config.service_version == "2.0.0"
+        # 创建测试配置
+        test_settings = create_settings(
+            environment="production",
+            app_name="test-service",
+            app_version="2.0.0",
+            logging=LoggingSettings(level="DEBUG", format="json"),
+        )
+
+        config = LoggingConfig(app_settings=test_settings)
+
+        assert config.environment == "production"
+        assert config.log_level == LogLevel.DEBUG
+        assert config.log_format == LogFormat.JSON
+        assert config.service_name == "test-service"
+        assert config.service_version == "2.0.0"
 
     def test_get_logging_config(self):
         """测试获取日志配置字典"""
@@ -88,9 +97,12 @@ class TestSetupLogging:
 
     def test_setup_logging_custom_config(self):
         """测试自定义配置日志设置"""
-        config = LoggingConfig()
-        config.log_level = LogLevel.DEBUG
-        config.log_format = LogFormat.JSON
+        from src.config import create_settings, LoggingSettings
+
+        test_settings = create_settings(
+            logging=LoggingSettings(level="DEBUG", format="json")
+        )
+        config = LoggingConfig(app_settings=test_settings)
 
         setup_logging(config=config)
 
@@ -288,14 +300,8 @@ class TestIntegration:
 
     def test_full_logging_workflow(self):
         """测试完整的日志工作流程"""
-        # 设置日志
-        setup_logging(
-            environment="test",
-            log_level="DEBUG",
-            log_format="console",
-            service_name="test-service",
-            service_version="1.0.0",
-        )
+        # 设置日志 - 使用中央配置
+        setup_logging()
 
         # 获取日志记录器
         logger = get_logger("test_module")
@@ -311,7 +317,13 @@ class TestIntegration:
 
     def test_json_format_logging(self):
         """测试JSON格式日志"""
-        setup_logging(log_format="json")
+        # 通过修改中央配置来测试
+        from src.config import create_settings, LoggingSettings
+        from src.logger.config import LoggingConfig
+
+        test_settings = create_settings(logging=LoggingSettings(format="json"))
+        config = LoggingConfig(app_settings=test_settings)
+        setup_logging(config=config)
 
         logger = get_logger("test_json")
 
