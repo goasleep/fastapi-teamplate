@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  micro-backend:
+    build: .
+    container_name: micro-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # 基础配置
+      - ENVIRONMENT=production
+      - APP_NAME=micro-backend
+      - APP_VERSION=0.1.0
+
+      # 日志配置
+      - LOG__LEVEL=INFO
+      - LOG__FORMAT=json
+      - LOG__FILE_PATH=/var/log/micro-backend/app.log
+      - LOG__FILE_MAX_SIZE=52428800
+      - LOG__FILE_BACKUP_COUNT=10
+      - LOG__CONSOLE_COLORS=false
+
+      # 服务器配置
+      - SERVER__HOST=0.0.0.0
+      - SERVER__PORT=8000
+
+      # CORS配置
+      - CORS__ORIGINS=*
+      - CORS__ALLOW_CREDENTIALS=true
+
+      # API配置
+      - API__DOCS_URL=/docs
+      - API__REDOC_URL=/redoc
+    volumes:
+      # 挂载日志目录到宿主机
+      - ./logs:/var/log/micro-backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  default:
+    name: micro-backend-network

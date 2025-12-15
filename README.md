@@ -35,6 +35,75 @@ uv run python main.py
 
 服务将在 http://127.0.0.1:8000 启动
 
+## Docker 部署
+
+### 使用 Docker Compose (推荐)
+
+项目提供了完整的 Docker 配置，支持一键部署：
+
+```bash
+# 构建并启动服务
+docker-compose up -d
+
+# 查看服务状态
+docker-compose ps
+
+# 查看日志
+docker-compose logs -f micro-backend
+
+# 停止服务
+docker-compose down
+```
+
+### 使用 Docker 单独构建
+
+```bash
+# 构建镜像
+docker build -t micro-backend .
+
+# 运行容器
+docker run -d \
+  --name micro-backend \
+  -p 8000:8000 \
+  -e ENVIRONMENT=production \
+  -e SERVER__HOST=0.0.0.0 \
+  -v $(pwd)/logs:/var/log/micro-backend \
+  micro-backend
+```
+
+### Docker 环境变量配置
+
+在 Docker 环境中，可以通过以下方式配置环境变量：
+
+1. **修改 docker-compose.yml**：直接在 `environment` 部分修改
+2. **使用 .env 文件**：创建 `.env` 文件并在 docker-compose.yml 中引用
+3. **运行时指定**：使用 `-e` 参数在运行时指定
+
+示例 .env 文件：
+```bash
+# .env
+ENVIRONMENT=production
+LOG__LEVEL=INFO
+SERVER__HOST=0.0.0.0
+SERVER__PORT=8000
+CORS__ORIGINS=https://yourdomain.com
+```
+
+### 日志管理
+
+Docker 部署的日志会输出到两个位置：
+- 容器内：`/var/log/micro-backend/app.log`
+- 宿主机：`./logs/` 目录（通过 volume 挂载）
+
+查看日志：
+```bash
+# 查看容器日志
+docker-compose logs micro-backend
+
+# 查看挂载的日志文件
+tail -f logs/app.log
+```
+
 ## 环境变量配置
 
 本项目使用模块化的配置管理，支持通过环境变量进行配置。配置按功能模块分组，使用 `__` 分隔符。
